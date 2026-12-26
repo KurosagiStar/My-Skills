@@ -93,6 +93,8 @@ Usa `EditorCurveBinding.FloatCurve` con tangentes `Constant`. No uses `EditorCur
 - Si el avatar usa la Action por defecto, copia `vrc_AvatarV3ActionLayer.controller` del SDK, añade ahí los estados y asígnala con `isDefault = false`. Así se conservan emotes y AFK.
 - Al entrar: `VRCPlayableLayerControl` Action a 1 y `VRCAnimatorTrackingControl` en Animation. Al salir: peso 0 y Tracking. Write Defaults como el resto de esa capa (off).
 - Añade la transición de entrada en todos los estados existentes, no en Any State, que volvería a dispararse desde la propia pose.
+- **No dejes el avatar sin nada visible.** Con `CullUpdateTransforms`, Unity deja de escribir los huesos si ninguna malla se ve: con el cuerpo bajo el suelo o todas las mallas apagadas, el avatar no vuelve a aparecer. Añade una malla ancla siempre activa, hija de la raíz (no de un hueso): un `MeshRenderer` con un triángulo degenerado, `mesh.bounds` de unos 2,4 m centrado en el cuerpo y sin sombras. No la incluyas entre las mallas que se apagan.
+- Gesture Manager fuerza `AlwaysAnimate` y esconde este fallo. `SequenceTest.cs` vuelve a poner `CullUpdateTransforms`; prueba así cualquier efecto que oculte o mueva todo el cuerpo.
 
 ### Gestos de mano
 `GestureLeft`/`GestureRight` (Int): 0 neutro, 1 puño, 2 abierta, 3 señalar, 4 victoria, 5 rock and roll, 6 pistola, 7 pulgar arriba.

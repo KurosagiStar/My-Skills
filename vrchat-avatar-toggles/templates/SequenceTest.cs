@@ -15,6 +15,8 @@ using VRC.SDK3.Avatars.Components;
 static class SequenceTest
 {
     // ===== CONFIG =====
+    // Gesture Manager fuerza AlwaysAnimate y oculta fallos: en VRChat, un avatar sin mallas visibles deja de animarse.
+    const AnimatorCullingMode Culling = AnimatorCullingMode.CullUpdateTransforms;
     const string AvatarName = "";       // vacío = el primer avatar activo
     // Los parámetros se buscan por nombre exacto o, si no, por sufijo: VRCFury los renombra a VF###_Nombre.
     static readonly (string, float, float)[] Seq = { ("toggle", 1, 1.5f), ("GestureLeft", 5, .5f), ("GestureLeft", 0, 1f), ("toggle", 0, 1.5f) };
@@ -108,6 +110,7 @@ static class SequenceTest
                 if (module == null) { next = now + 0.5; return; }
                 av = UnityEngine.Object.FindObjectsOfType<VRCAvatarDescriptor>().First(d => AvatarName == "" || d.name == AvatarName).transform;
                 foreach (var n in Seq.Select(x => x.Item1).Distinct()) P(n);
+                av.GetComponent<Animator>().cullingMode = Culling;
                 sb.AppendLine("avatar=" + av.name + " inicial: " + State());
                 step = 0; next = now + 1; return;
             }
