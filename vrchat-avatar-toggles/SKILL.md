@@ -78,6 +78,15 @@ Usa `EditorCurveBinding.FloatCurve` con tangentes `Constant`. No uses `EditorCur
 ### Cambio de material
 `EditorCurveBinding.PPtrCurve("Body", typeof(SkinnedMeshRenderer), "m_Materials.Array.data[2]")` con `SetObjectReferenceCurve`, y un clip para el material normal y otro para el nuevo. Comprueba qué slots animan ya las ropas para no pisarlos.
 
+### Añadir o sustituir una malla en un avatar que ya tiene toggles
+1. **Revisa la malla importada:** huesos sin asignar (`bones` nulos), `rootBone`, mismo `subMeshCount` que la original y blendshapes. Si un FBX reexportado pierde un blendshape, las curvas que lo animan dejan de hacer nada sin avisar: compara las curvas `blendShape.*` de los clips con los de la malla.
+2. **Material igual que otra malla:** copia `sharedMaterials`, pero el orden de las submallas puede ser distinto; pide al usuario que lo mire.
+3. **Busca primero si el FX ya distingue el caso** (p. ej. un estado por ropa con y sin camiseta). Si existe, edita solo sus clips y no toques las condiciones.
+4. **Escribe las dos mallas en cada clip afectado,** una a 1 y la otra a 0, y apaga la nueva en los demás clips del grupo.
+5. **Deja la nueva desactivada en la escena.**
+6. **Añádela a todos los clips que ocultan el cuerpo** (`m_Enabled` en teletransportes, invisibilidad, etc.), copiando la curva de la malla a la que acompaña. Si no, se queda flotando a la vista. Lista las mallas del avatar que no aparecen en esos clips para encontrar las que falten.
+7. **Prueba:** el cambio en ambos sentidos, el resto de ropas y el efecto de ocultar con la malla nueva puesta.
+
 ### Transiciones
 - Una transición sin condiciones ni Exit Time no se ejecuta nunca. Revísalo si una capa hecha por el usuario "no hace nada".
 - Desde Any State, `canTransitionToSelf = false`, o el estado se reinicia sin parar.
