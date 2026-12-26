@@ -1,0 +1,68 @@
+{
+ "take": "<trabajo>/full",
+ "work": "<trabajo>/vid",
+ "out": "<producto>/Jinxxy",
+ "title": "Truth or Dare",
+ "subtitle": "For VRChat Worlds",
+ "end_lines": [
+  "20 truths and 20 dares, ready to edit",
+  "English and Spanish",
+  "Synced for everyone in the world",
+  "PDF guide included"
+ ],
+ "note": "Recorded in Unity with simulated players",
+ "captions": [
+  [
+   0.5,
+   4.2,
+   "Step into the zone to join"
+  ],
+  [
+   4.6,
+   7.9,
+   "The game starts with 2 players"
+  ],
+  [
+   8.4,
+   12.7,
+   "Everyone sees the truth or dare"
+  ],
+  [
+   13.4,
+   19.2,
+   "On your turn, pick Truth or Dare"
+  ],
+  [
+   20.6,
+   27.2,
+   "Each player picks their language"
+  ],
+  [
+   27.7,
+   30.8,
+   "Walk out to leave the game"
+  ],
+  [
+   31.2,
+   33.4,
+   "Round or square zone, any size"
+  ],
+  [
+   33.8,
+   36,
+   "Panel in the center or fixed on a side"
+  ]
+ ],
+ "extra_stills": [
+  "08_zone_circle",
+  "09_zone_square"
+ ],
+ "sounds": {
+  "turn": "<proyecto>/sonido.wav",
+  "myturn": "<proyecto>/sonido2.wav"
+ },
+ "screenshots": {
+  "02_players": "02 Players in the zone",
+  "04_your_turn": "03 Your turn"
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "template": "<PLANTILLA>.psd",
+ "name": "Truth or Dare",
+ "out": "<producto>/Jinxxy/",
+ "removeGroups": [
+  "<grupo de otro producto>"
+ ],
+ "panel": {
+  "file": "<trabajo>/panel.png",
+  "w": 3420,
+  "x": 338,
+  "y": 260
+ },
+ "words": [
+  {
+   "t": "TRUTH",
+   "rgb": [
+    70,
+    160,
+    255
+   ],
+   "w": 2300,
+   "x": 340,
+   "y": 2640
+  },
+  {
+   "t": "OR",
+   "rgb": [
+    255,
+    255,
+    255
+   ],
+   "w": 560,
+   "x": 2830,
+   "y": 2790
+  },
+  {
+   "t": "DARE",
+   "rgb": [
+    255,
+    70,
+    110
+   ],
+   "w": 2050,
+   "x": 1700,
+   "y": 3190
+  }
+ ],
+ "preview": true,
+ "glow": "<trabajo>/glow.png"
+}
