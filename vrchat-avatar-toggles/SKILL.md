@@ -72,7 +72,7 @@ Usa `EditorCurveBinding.FloatCurve` con tangentes `Constant`. No uses `EditorCur
 
 ### Audio
 - `loadInBackground = true` en el AudioImporter; el SDK lo pide.
-- GameObject apagado, con `playOnAwake`, `loop` si es música, `spatialBlend = 1` y `VRCSpatialAudioSource` (Gain y Far moderados).
+- GameObject apagado, con `playOnAwake`, `loop` si es música, `spatialBlend = 1` y `VRCSpatialAudioSource` (Gain y Far moderados) con `EnableSpatialization = false`: activado se oye muy bajo.
 - Avisa del peso: canciones largas con Quality 100 % aumentan mucho la descarga; 50-70 % suele bastar.
 
 ### Cambio de material

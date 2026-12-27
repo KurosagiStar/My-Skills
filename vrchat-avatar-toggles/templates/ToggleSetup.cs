@@ -76,7 +76,7 @@ static class ToggleSetup
             a.clip = AssetDatabase.LoadAssetAtPath<AudioClip>(o[1]);
             a.playOnAwake = true; a.loop = true; a.volume = 0.5f; a.spatialBlend = 1; a.dopplerLevel = 0; a.minDistance = 1; a.maxDistance = 15;
             var s = go.GetComponent<VRCSpatialAudioSource>(); if (!s) s = go.AddComponent<VRCSpatialAudioSource>();
-            s.Gain = 0; s.Near = 0; s.Far = 15; s.VolumetricRadius = 0; s.EnableSpatialization = true; s.UseAudioSourceVolumeCurve = false;
+            s.Gain = 0; s.Near = 0; s.Far = 15; s.VolumetricRadius = 0; s.EnableSpatialization = false; s.UseAudioSourceVolumeCurve = false;
             go.SetActive(false);
         }
 
