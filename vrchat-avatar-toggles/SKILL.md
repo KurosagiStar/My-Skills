@@ -63,7 +63,7 @@ El script se borra a sí mismo. Eso deja un `error CS2001 ... could not be found
 
 La plantilla crea opciones con Int, solo guarda la escena si no tenía cambios pendientes, y se detiene si el parámetro, la capa o el submenú ya existen.
 
-Lo que la plantilla no cubre (material, Action, gestos, iconos) se hace con otro script de un solo uso igual: `[InitializeOnLoad]` + `delayCall`, comprobar antes que nada existe ya, escribir el resultado en `Temp/` y borrarse. Después haz `diff` con la copia: solo debería haber líneas añadidas o las que querías cambiar (los `m_Controller` que pasan de 9100000 a 0 son inofensivos).
+Lo que la plantilla no cubre (material, Action, gestos, iconos) se hace con otro script de un solo uso igual: `[InitializeOnLoad]` + `delayCall`, comprobar antes que nada existe ya, escribir el resultado en `Temp/` y borrarse. Si la escena tiene cambios del usuario sin guardar (`scene.isDirty`), no la guardes: pídele Ctrl + S. Después haz `diff` con la copia: solo debería haber líneas añadidas o las que querías cambiar (los `m_Controller` que pasan de 9100000 a 0 son inofensivos).
 
 Los menús, parámetros y FX suelen estar compartidos entre varios avatares de la escena; avisa de a cuáles afecta.
 
@@ -98,6 +98,18 @@ Usa `EditorCurveBinding.FloatCurve` con tangentes `Constant`. No uses `EditorCur
 - Revisa el alcance antes de usarlos: efectos de pantalla en esferas o cubos enormes y audio con Far/Gain/VolumetricRadius exagerados molestan a todo el mundo. Pregunta y redúcelo en la instancia y en una copia del material. En shaders con `Cull Front`, el volumen debe ser mayor que el Max Range para que no se vea desde fuera.
 - Deja el objeto apagado en la escena y añade un clip "idle" que lo apague todo.
 
+### Partículas, trails y golpes
+- **Golpes con contacts:** el toggle va como condición (Bool) en la transición que dispara el golpe, no apagando los objetos. Pregunta si empieza encendido o apagado.
+- **Partícula descentrada con el pivote bien:** mira `startSpeed` y la forma de emisión, también en el sistema padre si emite por sub-emitters. Un padre invisible con velocidad desplaza a los hijos. Mide la distancia al centro en Play Mode.
+- **Sonidos:** no puedes oírlos. Recorta el silencio inicial, analiza la resonancia si suena metálico y pide al usuario que los escuche.
+- **`TrailRenderer`:** permitido en PC (SDK 3.10.6: Excellent 1, Good 2, Medium 4, Poor 8). En móvil el límite es 1 y ya cuenta como Poor. Solo se ve en movimiento; apágalo durante teletransportes para que no deje una raya.
+
+### Efectos que bajan los FPS (disparos, impactos)
+- Sospechosos: módulo `Lights` de las partículas (una luz en tiempo real por partícula; cada una redibuja lo que alcanza) y shaders con `GrabPass` (distorsión, efectos de pantalla).
+- Mide antes de cambiar: efecto completo, sin luces, sin GrabPass y sin nada, con varias copias del avatar cerca y una pared si hay impacto. En un caso, las luces eran unos dos tercios del coste (de +19 % a +2 % al dejar una luz y quitar la distorsión).
+- Al quitar un sistema, borra también su entrada en los sub-emitters del padre. Al quitar luces, desactiva el módulo y vacía su referencia `light`.
+- Si el cambio va en el prefab, afecta a todos los avatares que lo usan: dilo. Los números son de Unity en ese PC, no de VRChat.
+
 ### Poses en la capa Action (invisible, emotes)
 - Si el avatar usa la Action por defecto, copia `vrc_AvatarV3ActionLayer.controller` del SDK, añade ahí los estados y asígnala con `isDefault = false`. Así se conservan emotes y AFK.
 - Al entrar: `VRCPlayableLayerControl` Action a 1 y `VRCAnimatorTrackingControl` en Animation. Al salir: peso 0 y Tracking. Write Defaults como el resto de esa capa (off).
@@ -111,6 +123,11 @@ Usa `EditorCurveBinding.FloatCurve` con tangentes `Constant`. No uses `EditorCur
 - Alternar: capa propia de 4 estados (Apagado → Encendiendo → Encendido → Apagando), esperando a que se suelte el gesto antes de aceptar otro. Encendiendo y Apagando escriben un Bool con `VRCAvatarParameterDriver` `localOnly`. Ese Bool, sincronizado y sin guardar, es el que leen FX y Action; si cada capa cuenta gestos por su lado, se pueden desincronizar.
 - El toggle del menú solo da permiso: puede guardarse sin que el avatar entre ya activado a un mundo.
 
+**Cambiar la pose de un gesto**
+- Si la capa Gesture es la de por defecto, copia `vrc_AvatarV3HandsLayer` del SDK, cambia solo el clip de ese gesto en las dos manos y asigna la copia con `isDefault = false`. No edites la del SDK.
+- Mira antes qué efectos usan ya ese gesto. Al buscar una pose en otro avatar, lee su controller: puede estar en otro gesto del que recuerda el usuario.
+- Agarrar un objeto con una pose: ajusta dedos y objeto sobre una copia temporal, con imágenes desde varios ángulos. Avisa de que el retoque fino suele ser manual.
+
 ### Parámetros locales entre capas
 Un parámetro que solo existe en el FX (p. ej. balas) puede usarse en Gesture si se declara allí con el mismo nombre, tipo y valor por defecto. Funcionó con drivers en Gesture Manager; en VRChat la documentación oficial no lo deja claro, así que dilo.
 
@@ -123,7 +140,7 @@ Un parámetro que solo existe en el FX (p. ej. balas) puede usarse en Gesture si
 PNG 256×256 con transparencia, dibujado a 2048 y reducido. Importar con `alphaIsTransparency`, sin mipmaps, Clamp, máx. 256, CompressedHQ. Míralo también a ~72 px sobre fondo oscuro: símbolos simples, sin texto pequeño, y borde claro si es negro.
 
 ## 4. Probar en Play Mode
-Avisa de que Unity entrará unos segundos en Play Mode. Copia `templates/ToggleTest.cs` a `Assets/ToggleTest.cs`, edita CONFIG y espera `Temp/toggle_test_result.txt`. Necesita Gesture Manager en la escena. Cambia el parámetro directamente, no pulsa los botones del menú: revisa el menú aparte.
+Avisa de que Unity entrará unos segundos en Play Mode. Copia `templates/ToggleTest.cs` a `Assets/ToggleTest.cs`, edita CONFIG y espera `Temp/toggle_test_result.txt`. Necesita Gesture Manager en la escena. Cambia el parámetro directamente, no pulsa los botones del menú: revisa el menú aparte. Comprueba también el valor al cargar. Si cambias el valor por defecto de un parámetro guardado en un avatar ya subido, VRChat puede recordar el anterior: apagarlo una vez o Reset Avatar.
 Puede tardar 2-3 minutos: Unity avanza despacio sin foco y VRCFury reconstruye el avatar. Si no hay resultado, mira si `Editor.log` sigue creciendo antes de darlo por colgado, y no borres el script a mitad.
 Para efectos temporizados, gestos, poses o varios parámetros usa `templates/SequenceTest.cs`: ejecuta una lista de (parámetro, valor, segundos) y registra cada cambio de mallas visibles, altura de cadera, objetos, parámetros y músculos. Resultado en `Temp/sequence_test_result.txt`. Incluye los casos raros: encender y apagar muy rápido, apagar a mitad, activar durante un emote y cambiar de ropa mientras está activo.
 
