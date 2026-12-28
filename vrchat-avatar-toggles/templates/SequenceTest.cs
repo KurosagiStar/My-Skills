@@ -20,10 +20,12 @@ static class SequenceTest
     const string AvatarName = "";       // vacío = el primer avatar activo
     // Los parámetros se buscan por nombre exacto o, si no, por sufijo: VRCFury los renombra a VF###_Nombre.
     static readonly (string, float, float)[] Seq = { ("toggle", 1, 1.5f), ("GestureLeft", 5, .5f), ("GestureLeft", 0, 1f), ("toggle", 0, 1.5f) };
+    // Un paso "@algo" llama a Act() en vez de cambiar un parámetro.
     static readonly string[] Watch = { "Effect" };          // rutas de objetos a vigilar (* = audio sonando)
     static readonly string[] WatchParams = { };             // parámetros a registrar
     static readonly string[] Muscles = { };                 // p. ej. "Left Index 1 Stretched"
     static readonly string[] IgnoreRenderers = { };         // nombres que no cuentan como malla visible
+    static void Act(string name, float value) { }           // p. ej. mover un contact receptor o hacer una foto
     const double Timeout = 240;   // incluye el build de VRCFury al entrar en Play
     // ==================
 
@@ -109,14 +111,14 @@ static class SequenceTest
                 module = gm.GetType().GetField("Module").GetValue(gm);
                 if (module == null) { next = now + 0.5; return; }
                 av = UnityEngine.Object.FindObjectsOfType<VRCAvatarDescriptor>().First(d => AvatarName == "" || d.name == AvatarName).transform;
-                foreach (var n in Seq.Select(x => x.Item1).Distinct()) P(n);
+                foreach (var n in Seq.Where(x => x.Item1[0] != '@').Select(x => x.Item1).Distinct()) P(n);
                 av.GetComponent<Animator>().cullingMode = Culling;
                 sb.AppendLine("avatar=" + av.name + " inicial: " + State());
                 step = 0; next = now + 1; return;
             }
             if (step >= Seq.Length) { sb.AppendLine("FIN"); Finish(); return; }
             var q = Seq[step];
-            if (!started) { Set(q.Item1, q.Item2); started = true; t0 = now; last = null; sb.AppendLine("== " + q.Item1 + "=" + q.Item2); return; }
+            if (!started) { if (q.Item1[0] == '@') Act(q.Item1, q.Item2); else Set(q.Item1, q.Item2); started = true; t0 = now; last = null; sb.AppendLine("== " + q.Item1 + "=" + q.Item2); return; }
             var st = State();
             if (st != last) { sb.AppendLine("  " + (now - t0).ToString("0.00") + " " + st); last = st; }
             if (now - t0 > q.Item3) { step++; started = false; }

@@ -1,6 +1,6 @@
 ---
 name: vrchat-avatar-toggles
-description: Añade o arregla toggles en avatares de VRChat (SDK3, Unity) - ropa, accesorios, props, audios o música - y conjuntos de outfits con o sin piezas individuales, creando GameObjects, animaciones, capa FX, parámetro y menú/submenú con un script de editor, y probándolos en Play Mode con Gesture Manager. También cambios de material, efectos temporizados, poses en la capa Action, activación por gestos de mano, iconos del menú y versiones izquierda/derecha de clips y máscaras. Usar cuando se pida crear toggles, menús de ropa u outfits, submenús, parámetros o capas FX en un avatar de VRChat, o cuando un toggle no funciona o una animación no activa un objeto.
+description: Añade o arregla toggles en avatares de VRChat (SDK3, Unity) - ropa, accesorios, props, audios o música - y conjuntos de outfits con o sin piezas individuales, creando GameObjects, animaciones, capa FX, parámetro y menú/submenú con un script de editor, y probándolos en Play Mode con Gesture Manager. También armas nuevas montadas sobre el sistema de otra, cambios de material, efectos temporizados, poses en la capa Action, activación por gestos de mano, iconos del menú y versiones izquierda/derecha de clips y máscaras. Usar cuando se pida crear toggles, menús de ropa u outfits, submenús, parámetros o capas FX en un avatar de VRChat, o cuando un toggle no funciona o una animación no activa un objeto.
 ---
 
 # Toggles en avatares de VRChat
@@ -87,6 +87,18 @@ Usa `EditorCurveBinding.FloatCurve` con tangentes `Constant`. No uses `EditorCur
 6. **Añádela a todos los clips que ocultan el cuerpo** (`m_Enabled` en teletransportes, invisibilidad, etc.), copiando la curva de la malla a la que acompaña. Si no, se queda flotando a la vista. Lista las mallas del avatar que no aparecen en esos clips para encontrar las que falten.
 7. **Prueba:** el cambio en ambos sentidos, el resto de ropas y el efecto de ocultar con la malla nueva puesta.
 
+### Arma nueva sobre el sistema de otra
+Si el avatar ya tiene un arma que funciona (disparo, cargador, poses de mano), duplica su sistema en una carpeta propia y no toques la original.
+1. **Modelo:** separa las piezas (cuerpo, corredera, gatillo, martillo, cargador, balas) y compara medidas y orientación con el arma base. Guarda la licencia junto al asset y di si exige crédito.
+2. **Mallas:** pasa cada pieza al espacio local de la pieza equivalente (`base.worldToLocalMatrix * nueva.localToWorldMatrix`, con determinante positivo). Con los mismos pivotes y nombres, los clips, constraints y contacts sirven sin cambios.
+3. **Copia la instancia de la escena,** no el prefab: ahí está el ajuste hecho para ese avatar. Copia los controllers, el menú y los parámetros, y renombra el parámetro también en las condiciones.
+4. **Rutas que no se ven en los clips:** `SourcePath` de `VRCAnimatorPlayAudio` empieza por el nombre de la raíz del prefab. En el FullController de VRCFury cambia controllers, menú, parámetros y `globalParams`; deja global solo el toggle, para que balas y cargador no se mezclen con los de la otra arma.
+5. **Material:** en una copia de un Poiyomi bloqueado, desbloquéala antes de cambiar texturas. De glTF a máscara de Poiyomi: metal (B) → R y rugosidad (G) invertida → G.
+6. **Efectos:** mueve fogonazo, bala y trazador si el cañón cambia de largo.
+7. **Dos armas en la misma mano:** una capa FX con un estado por arma y un `VRCAvatarParameterDriver` `localOnly` que apaga la otra.
+8. **Ocultarla:** añade sus mallas a los clips de teletransporte e invisibilidad (paso 6 de la sección anterior).
+9. **Prueba:** sacar, disparar, vaciar, recargar, volver a disparar, cambiar de arma en los dos sentidos y ocultar. Haz fotos del agarre y avisa de que la inclinación fina se ajusta a mano: un cañón largo la hace más visible.
+
 ### Transiciones
 - Una transición sin condiciones ni Exit Time no se ejecuta nunca. Revísalo si una capa hecha por el usuario "no hace nada".
 - Desde Any State, `canTransitionToSelf = false`, o el estado se reinicia sin parar.
@@ -101,8 +113,11 @@ Usa `EditorCurveBinding.FloatCurve` con tangentes `Constant`. No uses `EditorCur
 ### Partículas, trails y golpes
 - **Golpes con contacts:** el toggle va como condición (Bool) en la transición que dispara el golpe, no apagando los objetos. Pregunta si empieza encendido o apagado.
 - **Partícula descentrada con el pivote bien:** mira `startSpeed` y la forma de emisión, también en el sistema padre si emite por sub-emitters. Un padre invisible con velocidad desplaza a los hijos. Mide la distancia al centro en Play Mode.
-- **Sonidos:** no puedes oírlos. Recorta el silencio inicial, analiza la resonancia si suena metálico y pide al usuario que los escuche.
+- **Sonidos:** no puedes oírlos. Si el archivo trae varias tomas, usa una con la cola limpia. Compara el volumen con otro sonido equivalente del avatar. Recorta el silencio inicial, analiza la resonancia si suena metálico y pide al usuario que los escuche.
 - **`TrailRenderer`:** permitido en PC (SDK 3.10.6: Excellent 1, Good 2, Medium 4, Poor 8). En móvil el límite es 1 y ya cuenta como Poor. Solo se ve en movimiento; apágalo durante teletransportes para que no deje una raya.
+- **Trail o efecto en la cara que tapa la vista al avanzar:** ocúltalo solo para quien lleva el avatar. Shader propio con `_HideLocal`, que una capa FX pone a 1 con `IsLocal`, y que se oculta si `_VRChatMirrorMode == 0 && _VRChatCameraMode == 0`: sigue viéndose en espejos y cámara. Añade un desvanecido por distancia a la cámara para que tampoco moleste a los demás de cerca.
+- **Contacts con dedos:** las etiquetas estándar son `HandL`, `FingerL`, `FingerIndexL`, etc. (y `R`). Para aceptar mano o dedos, pon las dos en `collisionTags`.
+- **Subir un audio un X %:** el volumen de `AudioSource` acaba en 1; el resto va en `Gain` de `VRCSpatialAudioSource` (dB, `20*log10(factor)`), con máximo 10 en avatares.
 
 ### Efectos que bajan los FPS (disparos, impactos)
 - Sospechosos: módulo `Lights` de las partículas (una luz en tiempo real por partícula; cada una redibuja lo que alcanza) y shaders con `GrabPass` (distorsión, efectos de pantalla).
@@ -142,7 +157,9 @@ PNG 256×256 con transparencia, dibujado a 2048 y reducido. Importar con `alphaI
 ## 4. Probar en Play Mode
 Avisa de que Unity entrará unos segundos en Play Mode. Copia `templates/ToggleTest.cs` a `Assets/ToggleTest.cs`, edita CONFIG y espera `Temp/toggle_test_result.txt`. Necesita Gesture Manager en la escena. Cambia el parámetro directamente, no pulsa los botones del menú: revisa el menú aparte. Comprueba también el valor al cargar. Si cambias el valor por defecto de un parámetro guardado en un avatar ya subido, VRChat puede recordar el anterior: apagarlo una vez o Reset Avatar.
 Puede tardar 2-3 minutos: Unity avanza despacio sin foco y VRCFury reconstruye el avatar. Si no hay resultado, mira si `Editor.log` sigue creciendo antes de darlo por colgado, y no borres el script a mitad.
-Para efectos temporizados, gestos, poses o varios parámetros usa `templates/SequenceTest.cs`: ejecuta una lista de (parámetro, valor, segundos) y registra cada cambio de mallas visibles, altura de cadera, objetos, parámetros y músculos. Resultado en `Temp/sequence_test_result.txt`. Incluye los casos raros: encender y apagar muy rápido, apagar a mitad, activar durante un emote y cambiar de ropa mientras está activo.
+Para efectos temporizados, gestos, poses o varios parámetros usa `templates/SequenceTest.cs`: ejecuta una lista de (parámetro, valor, segundos) y registra cada cambio de mallas visibles, altura de cadera, objetos, parámetros y músculos. Resultado en `Temp/sequence_test_result.txt`. Un paso `("@nombre", valor, segundos)` llama a `Act()`, para mover contacts, hacer fotos o mirar lo que un parámetro no cubre. Incluye los casos raros: encender y apagar muy rápido, apagar a mitad, activar durante un emote y cambiar de ropa mientras está activo.
+
+**Contacts en Play Mode:** mueve el receptor hasta el emisor, no al revés; los emisores de manos y dedos los crea el SDK. VRCFury renombra objetos (`[VF###] ...`), así que busca el receptor por el sufijo de su parámetro. Para probar solo dedos, destruye antes los emisores de la mano en Play. Esto comprueba la lógica, no si el gesto es cómodo en VR.
 
 En el resultado, `1` es activo, `0` apagado y `*` audio sonando.
 
