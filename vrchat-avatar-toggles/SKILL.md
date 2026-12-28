@@ -56,7 +56,7 @@ Si el usuario quiere combinar piezas de conjuntos distintos (chaqueta de uno con
 Con Unity abierto no edites a mano la escena ni el FX: se pisarían con lo que hay en memoria.
 1. Copia de seguridad en el scratchpad de la escena, FX, menú, parámetros y `.meta` afectados.
 2. Copia `templates/ToggleSetup.cs` a `Assets/ToggleSetup.cs` y edita el bloque CONFIG. Primero con `DryRun = true`, que solo valida. Después vuelve a copiarlo con `false`.
-3. Unity compila al recibir el foco: `(New-Object -ComObject WScript.Shell).AppActivate(<pid>)`. Un solo foco a veces no basta: repítelo cada ~10 s mientras esperas. Si sigue sin haber resultado, pide al usuario que haga clic en Unity.
+3. Unity compila al recibir el foco: `(New-Object -ComObject WScript.Shell).AppActivate(<pid>)`. Un solo foco a veces no basta: repítelo cada ~10 s mientras esperas. Si el usuario está en otra ventana, Windows puede no darle el foco: con computer-use, `Assets > Refresh` en segundo plano funciona. Si sigue sin haber resultado, pide al usuario que haga clic en Unity.
 4. Espera `Temp/toggle_setup_result.txt` en la raíz del proyecto (borra antes el anterior). Si no aparece, busca `error CS` en `%LOCALAPPDATA%\Unity\Editor\Editor.log`.
 
 El script se borra a sí mismo. Eso deja un `error CS2001 ... could not be found` pasajero en el log; confirma que después hay un `Tundra build success`.
@@ -115,7 +115,10 @@ Si el avatar ya tiene un arma que funciona (disparo, cargador, poses de mano), d
 - **Partícula descentrada con el pivote bien:** mira `startSpeed` y la forma de emisión, también en el sistema padre si emite por sub-emitters. Un padre invisible con velocidad desplaza a los hijos. Mide la distancia al centro en Play Mode.
 - **Sonidos:** no puedes oírlos. Si el archivo trae varias tomas, usa una con la cola limpia. Compara el volumen con otro sonido equivalente del avatar. Recorta el silencio inicial, analiza la resonancia si suena metálico y pide al usuario que los escuche.
 - **`TrailRenderer`:** permitido en PC (SDK 3.10.6: Excellent 1, Good 2, Medium 4, Poor 8). En móvil el límite es 1 y ya cuenta como Poor. Solo se ve en movimiento; apágalo durante teletransportes para que no deje una raya.
-- **Trail o efecto en la cara que tapa la vista al avanzar:** ocúltalo solo para quien lleva el avatar. Shader propio con `_HideLocal`, que una capa FX pone a 1 con `IsLocal`, y que se oculta si `_VRChatMirrorMode == 0 && _VRChatCameraMode == 0`: sigue viéndose en espejos y cámara. Añade un desvanecido por distancia a la cámara para que tampoco moleste a los demás de cerca.
+- **Trail o efecto en la cara que tapa la vista de quien lleva el avatar:** suele ser Head Chop. VRChat encoge Head en primera persona y un `TrailRenderer` que cuelgue de Head salta entre su sitio y el cuello, dibujando un zigzag (U hacia abajo) delante de la cara.
+  - **Arreglo:** no lo cuelgues de Head (tampoco con ArmatureLink). Déjalo en la raíz con un `VRCParentConstraint` a Head y offset cero: el contenedor en la pose de Head y los emisores como hijos, para que respeten la escala del avatar.
+  - **Además:** un shader que se desvanezca cerca de la cámara (invisible a menos de 0,4 m, completo desde 1 m). No hace falta ocultarlo solo a quien lo lleva con `IsLocal`; eso también lo esconde en Play y parece roto.
+  - **Reprodúcelo antes de arreglar:** cámara en el View Position, avatar en movimiento (adelante, atrás, de lado, girando) y píxeles tapados. Unity no aplica Head Chop: imítalo encogiendo Head solo durante `cam.Render()`, en una pasada aparte, porque afecta a todos los trails que cuelguen de Head. Usa `yield return null`; `WaitForEndOfFrame` no llega si la pestaña Game no se ve. Falta confirmarlo en VRChat.
 - **Contacts con dedos:** las etiquetas estándar son `HandL`, `FingerL`, `FingerIndexL`, etc. (y `R`). Para aceptar mano o dedos, pon las dos en `collisionTags`.
 - **Subir un audio un X %:** el volumen de `AudioSource` acaba en 1; el resto va en `Gain` de `VRCSpatialAudioSource` (dB, `20*log10(factor)`), con máximo 10 en avatares.
 
