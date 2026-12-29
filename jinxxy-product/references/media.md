@@ -21,13 +21,24 @@ No abras ni modifiques sus proyectos; solo copia de ellos.
 `Director.cs` y `Setup.cs` son el ejemplo real de Truth or Dare.
 - **Reutiliza:** grabación, cámaras, láser, placas, suelo infinito, robots y arranque de ClientSim.
 - **Cambia:** ruta del prefab y del programa Udon, `Show()`, y todo lo que use `TruthOrDareManager` o sus variables.
-- Para avatares o ropa no hace falta ClientSim: muestra el producto en el mismo suelo vacío. No está probado; valida con una toma corta.
+- Para avatares no uses estos: ve a "Productos de avatar".
 
 Lo aprendido:
 - Compila Udon con `UdonSharpCompilerV1.CompileSync()` antes de Play, o las variables salen null.
 - El jugador local se mueve por el transform de `ClientSimPlayerController`.
 - Los jugadores remotos no pueden pulsar botones: su elección se escribe en las variables sincronizadas. El local sí pulsa los botones reales. Cuéntalo así.
 - Coloca a los robots para que no se tapen entre ellos, al panel ni a los nombres.
+
+### Productos de avatar
+Probado con el cañón: `templates/avatar/` (`Setup`, `CoverShot` y `Scream` van en `Assets/Editor`; `Director` y `Poser` en `Assets/Showcase`). Son el ejemplo real: cambia rutas, parámetros del menú y escenas.
+- Packages desde `AVATAR`: `com.vrchat.base`, `com.vrchat.avatars`, `com.vrcfury.vrcfury`, Gesture Manager y `com.vrcfury.temp` con su `package.json` (sin él, VRCFury falla). Defines de Standalone: `VRC_SDK_VRCSDK3;VRC_SDK_VRCSDK3_AVATARS`.
+- Importa el producto con `-importPackage`: sirve a la vez de prueba en proyecto limpio.
+- VRCFury cambia el avatar por un clon al entrar en Play: vuelve a buscar el descriptor y los huesos.
+- Los parámetros se mueven con Gesture Manager, como en el menú. Haz que la toma falle si algo no ocurre de verdad (p. ej. si la antorcha no enciende la mecha).
+- Ajusta la escala del producto al robot antes de grabar: si no, el cuerpo atraviesa el modelo.
+- `Poser` lleva la mano derecha a un punto con IK y cierra los dedos.
+- Los blendshapes de boca del robot apenas se notan. `Scream` quita su boca y pone una abierta con la misma forma; los ojos se quedan.
+- En `CoverShot`, tras mover huesos fuera de Play hay que hornear la malla con `BakeMesh` o la pose no se ve.
 
 ### Grabar
 Primero una prueba rápida y después la buena:
@@ -38,7 +49,8 @@ pwsh -File run.ps1 -s <s> -out full -t 280
 Debe terminar en `DONE`, sin `FAIL` ni `error CS`. Los `NullReferenceException` de `ClientSimPlayerController.GetMovementInput` son inofensivos. Revisa una hoja: `ffmpeg -nostdin -i raw.mp4 -vf "fps=1/1.5,scale=640:-1,tile=5x5" -frames:v 1 sheet.png`.
 
 ## Video
-`python vid.py config.json` (ejemplo: `templates/video.config.json`; unos 10 s). Los tiempos de `captions` van en segundos desde el inicio de la toma: ajústalos con `events.txt`. Apunta a unos 40 s y menos de 10 MB.
+`python vid.py config.json` (ejemplo: `templates/video.config.json`; unos 10 s). Los tiempos de `captions` van en segundos desde el inicio de la toma: ajústalos con `events.txt`. Apunta a unos 40 s y menos de 10 MB: si se pasa, sube `crf` (20 dio 8 MB). `background` es la captura del fondo de la intro.
+- Los sonidos deben ser wav: convierte mp3 y ogg con ffmpeg.
 - Sonido: solo los del producto y los clics. Música solo si el usuario da una pista.
 - Mantén los pasos cortos y el ruido inaudible del script: con silencio digital, el codificador AAC de ffmpeg 9.1 se cuelga.
 

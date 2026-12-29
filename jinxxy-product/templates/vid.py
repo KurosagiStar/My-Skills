@@ -9,7 +9,7 @@ f=lambda p,s:ImageFont.truetype(p,s); SB='C:/Windows/Fonts/seguisb.ttf'
 def cap(i,t):
     im=Image.new('RGBA',(W,H)); d=ImageDraw.Draw(im); ft=f(SB,40); w=d.textlength(t,font=ft)
     d.rounded_rectangle([W/2-w/2-28,952,W/2+w/2+28,1020],10,fill=(18,20,24,215)); d.text((W/2,985),t,font=ft,fill='white',anchor='mm'); im.save(f'{V}/c{i}.png')
-bg=Image.open(F+'/01_waiting.png').convert('RGB').resize((W,H),Image.LANCZOS).filter(ImageFilter.GaussianBlur(10)).point(lambda v:int(v*.42))
+bg=Image.open(f"{F}/{C.get('background','01_waiting')}.png").convert('RGB').resize((W,H),Image.LANCZOS).filter(ImageFilter.GaussianBlur(10)).point(lambda v:int(v*.42))
 a=bg.copy(); d=ImageDraw.Draw(a); d.text((W/2,500),C['title'],font=f(SB,130),fill='white',anchor='mm'); d.text((W/2,615),C['subtitle'],font=f(SB,46),fill=(215,220,228),anchor='mm'); a.save(V+'/intro.png')
 b=bg.copy(); d=ImageDraw.Draw(b); d.text((W/2,330),C['title'],font=f(SB,100),fill='white',anchor='mm')
 for i,t in enumerate(C['end_lines']): d.text((W/2,480+i*72),t,font=f(SB,44),fill=(225,229,235),anchor='mm')
@@ -40,7 +40,7 @@ open(V+'/l.txt','w').write(''.join(f"file 's{i}.mp4'\n" for i in range(len(ST)+3
 ff('-f','concat','-i',V+'/l.txt','-c','copy',V+'/j.mp4')
 fc='';ins=[]
 for i,c in enumerate(caps): ins+=['-i',f'{V}/c{i}.png']; fc+=(';' if i else '')+f"[{'0' if i==0 else 'v%d'%i}][{i+1}]overlay=enable='between(t,{c[0]+I},{c[1]+I})'[v{i+1}]"
-ff('-i',V+'/j.mp4',*ins,'-filter_complex',fc,'-map',f'[v{len(caps)}]','-c:v','libx264','-preset','medium','-crf','17','-pix_fmt','yuv420p',V+'/k.mp4')
+ff('-i',V+'/j.mp4',*ins,'-filter_complex',fc,'-map',f'[v{len(caps)}]','-c:v','libx264','-preset','medium','-crf',str(C.get('crf',17)),'-pix_fmt','yuv420p',V+'/k.mp4')
 ff('-i',V+'/k.mp4','-i',V+'/a.wav','-c:v','copy','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',O+f"/{C['title']} - Showcase.mp4")
 names=C['screenshots']
 for a,b in names.items(): Image.open(f'{F}/{a}.png').convert('RGB').resize((2560,1440),Image.LANCZOS).save(f'{O}/Screenshots/{b}.png',optimize=False)

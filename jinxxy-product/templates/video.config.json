@@ -2,6 +2,8 @@
  "take": "<trabajo>/full",
  "work": "<trabajo>/vid",
  "out": "<producto>/Jinxxy",
+ "background": "01_waiting",
+ "crf": 20,
  "title": "Truth or Dare",
  "subtitle": "For VRChat Worlds",
  "end_lines": [
