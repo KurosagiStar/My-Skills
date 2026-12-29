@@ -173,3 +173,7 @@ Compara el clip con otro del avatar que sí funcione (`diff` de los `.anim`), co
 Unity puede volver a guardar archivos ajenos al entrar en Play Mode (p. ej. menús de props): míralo con `find -newermt` y dilo. Lo que no se ve en Gesture Manager: guardado entre mundos, cómo lo ven otros, cámara y seguimiento en VR.
 
 Tabla de valores y objetos, qué se probó y qué no, y si la escena quedó sin guardar.
+
+## Skills relacionadas
+- Si el objeto lleva fuego, humo, chispas u otros efectos: `vrchat-effects`.
+- Si se va a vender o subir a Jinxxy: `jinxxy-product`.
