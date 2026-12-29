@@ -1,6 +1,6 @@
 ---
 name: jinxxy-product
-description: Prepara y sube un producto de VRChat (mundo, prefab, avatar, ropa o asset) a Jinxxy de principio a fin - portada desde la plantilla de Photoshop, capturas y video showcase grabados en Unity con los robots de VRChat, descripción en inglés, licencias personal y comercial, archivos, etiquetas y aviso de IA - y lo deja sin publicar. Usar cuando se pida subir, postear, preparar, listar o actualizar un producto en Jinxxy, o crear su portada, capturas, showcase o descripción.
+description: Prepara y sube un producto de VRChat (mundo, prefab, avatar, ropa o asset) a Jinxxy de principio a fin - portada desde la plantilla de Photoshop, capturas y video showcase grabados en Unity con los robots de VRChat, descripción en inglés, licencias personal y comercial, archivos, etiquetas y aviso de IA - y lo deja sin publicar. Usar cuando se pida subir, postear, preparar, listar o actualizar un producto en Jinxxy, o crear su portada, capturas, showcase o descripción. También para subir esos productos a Booth.
 ---
 
 # Producto en Jinxxy
@@ -48,6 +48,8 @@ Sigue [references/jinxxy.md](references/jinxxy.md). Orden: crear, Setup, version
 
 - Al reemplazar vistas previas, sube primero las nuevas. Antes de borrar las viejas pide confirmación: en Jinxxy no se puede deshacer. Guarda copia local.
 - Aviso de IA básico que eligió: `AI assistance was used to write the description and create the showcase video.` Si la portada o las capturas también se hicieron con IA, díselo y ofrece incluirlas; decide el usuario.
+
+Si también lo quiere en Booth, sigue [references/booth.md](references/booth.md).
 
 ## 6. Informe final
 Breve, con enlace al panel y a los archivos. Di siempre:
