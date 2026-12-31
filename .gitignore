@@ -1,1 +1,7 @@
+# Rutas y datos de cada equipo
 local.md
+__pycache__/
+# Documentos del autor del kit PSX Furniture: vienen con el pack
+unity/psx-house-builder/references/README-pack.md
+unity/psx-house-builder/references/asset_manifest.json
+unity/psx-house-builder/references/LICENSE-pack.txt
