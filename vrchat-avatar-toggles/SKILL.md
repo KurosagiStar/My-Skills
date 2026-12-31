@@ -28,7 +28,7 @@ Primero inspecciona las mallas de cada ropa y agrúpalas en conjuntos y piezas (
    - **Conjuntos + piezas:** además, cada conjunto tiene un submenú para quitar o poner sus partes. Más control, más capas y 1 bit por pieza.
 2. **Solo si hace falta:** qué ropa va por defecto, si alguna pieza se comparte entre conjuntos, y si al cambiar de conjunto las piezas se recuerdan o vuelven a estar todas puestas (por defecto: se recuerdan).
 
-Si una ropa es una única malla, sus piezas no se pueden separar con toggles de objeto: dilo antes de ofrecerlo (habría que separarla en Blender o usar blendshapes o materiales que ya existan).
+Si una ropa es una única malla, sus piezas no se pueden separar con toggles de objeto: dilo antes de ofrecerlo (habría que separarla en Blender o usar blendshapes o materiales que ya existan). Excepción: si la pieza es una isla suelta de la malla, se separa con un script (ver «Separar una pieza de una malla»).
 
 Si el usuario quiere combinar piezas de conjuntos distintos (chaqueta de uno con pantalón de otro), es otro diseño: un Int por categoría (torso, pantalón, zapatos), 8 bits cada uno.
 
@@ -87,6 +87,11 @@ Usa `EditorCurveBinding.FloatCurve` con tangentes `Constant`. No uses `EditorCur
 6. **Añádela a todos los clips que ocultan el cuerpo** (`m_Enabled` en teletransportes, invisibilidad, etc.), copiando la curva de la malla a la que acompaña. Si no, se queda flotando a la vista. Lista las mallas del avatar que no aparecen en esos clips para encontrar las que falten.
 7. **Prueba:** el cambio en ambos sentidos, el resto de ropas y el efecto de ocultar con la malla nueva puesta.
 
+### Separar una pieza de una malla
+- Si la pieza no comparte vértices con el resto, sepárala con un script de Unity: agrupa los vértices en islas (triángulos + vértices en la misma posición), elige las de la pieza por posición y comprueba que los triángulos de las dos mallas suman los de la original. Conserva las submallas del cuerpo, para que sus materiales no se muevan.
+- Mira qué queda debajo: donde estaba la pieza puede haber un hueco.
+- **Malla vieja en pantalla:** al sustituir una malla ya guardada con `EditorUtility.CopySerialized`, Unity puede seguir dibujando la anterior aunque los datos estén bien; reimportar o llamar solo a `UploadMeshData` no bastó. Rellena la misma malla: `Clear()`, vértices, demás canales, triángulos y `UploadMeshData(false)`. Compruébalo con una captura, no con el registro.
+
 ### Arma nueva sobre el sistema de otra
 Si el avatar ya tiene un arma que funciona (disparo, cargador, poses de mano), duplica su sistema en una carpeta propia y no toques la original.
 1. **Modelo:** separa las piezas (cuerpo, corredera, gatillo, martillo, cargador, balas) y compara medidas y orientación con el arma base. Guarda la licencia junto al asset y di si exige crédito.
@@ -98,6 +103,14 @@ Si el avatar ya tiene un arma que funciona (disparo, cargador, poses de mano), d
 7. **Dos armas en la misma mano:** una capa FX con un estado por arma y un `VRCAvatarParameterDriver` `localOnly` que apaga la otra.
 8. **Ocultarla:** añade sus mallas a los clips de teletransporte e invisibilidad (paso 6 de la sección anterior).
 9. **Prueba:** sacar, disparar, vaciar, recargar, volver a disparar, cambiar de arma en los dos sentidos y ocultar. Haz fotos del agarre y avisa de que la inclinación fina se ajusta a mano: un cañón largo la hace más visible.
+
+### Accesorios de un arma (supresor, linterna, láser)
+- Un Bool por accesorio, colgado del arma para que se oculte con ella. Supresor guardado; linterna y láser sin guardar y apagados al empezar. Si el FX del arma va por VRCFury, añade los parámetros a `globalParams`.
+- **Supresor:** sus dos clips mueven también el fogonazo y el humo a la punta que toque. Pregunta si el disparo debe sonar distinto; hace falta otro audio.
+- **Linterna:** `Light` Spot sin sombras y un disco emisivo en la lente. Es una luz en tiempo real: cuenta para el rendimiento, avísalo. Empieza con intensidad baja (0,8 con alcance 12; con 2 quemaba una pared cercana).
+- **Láser:** `VRCRaycast` (`VRC.SDK3.Avatars.Components`) mueve un transform hasta el impacto. Usa `HitWorldsAndPlayers` y, si no hay impacto, `SnapToEnd`. El haz es un `SkinnedMeshRenderer` con un hueso en el emisor y otro en el punto, con `localBounds` que cubra toda la distancia para que no desaparezca. Funciona en Play Mode; falta confirmarlo en VRChat y sobre otros jugadores.
+- **Al ocultar el avatar:** anima `m_Enabled` de cada malla nueva (lente, punto, haz) y también de la `Light`; si no, la luz sigue encendida.
+- **Prueba:** cada uno en los dos sentidos, láser con y sin pared delante, guardar el arma, cambiar a otra y teletransporte. Haz capturas con y sin supresor, también disparando.
 
 ### Transiciones
 - Una transición sin condiciones ni Exit Time no se ejecuta nunca. Revísalo si una capa hecha por el usuario "no hace nada".
@@ -121,6 +134,7 @@ Si el avatar ya tiene un arma que funciona (disparo, cargador, poses de mano), d
   - **Reprodúcelo antes de arreglar:** cámara en el View Position, avatar en movimiento (adelante, atrás, de lado, girando) y píxeles tapados. Unity no aplica Head Chop: imítalo encogiendo Head solo durante `cam.Render()`, en una pasada aparte, porque afecta a todos los trails que cuelguen de Head. Usa `yield return null`; `WaitForEndOfFrame` no llega si la pestaña Game no se ve. Falta confirmarlo en VRChat.
 - **Contacts con dedos:** las etiquetas estándar son `HandL`, `FingerL`, `FingerIndexL`, etc. (y `R`). Para aceptar mano o dedos, pon las dos en `collisionTags`.
 - **Subir un audio un X %:** el volumen de `AudioSource` acaba en 1; el resto va en `Gain` de `VRCSpatialAudioSource` (dB, `20*log10(factor)`), con máximo 10 en avatares.
+- **Volumen regulable en el menú:** control `RadialPuppet` con un Float (8 bits, valor inicial 1) en `subParameters`. Una capa FX con un estado que usa ese Float como Motion Time (`timeParameter`), y un clip con `m_Volume` de todos los audios de 0 a 1 con curva x² (tangentes 0 y 2), para que suba de forma natural. Aquí las tangentes no son `Constant`. El 100 % es el volumen original: para que pueda subir más, hay que aumentar `Gain`. Comprueba que ningún otro clip anime `m_Volume`.
 
 ### Efectos que bajan los FPS (disparos, impactos)
 - Sospechosos: módulo `Lights` de las partículas (una luz en tiempo real por partícula; cada una redibuja lo que alcanza) y shaders con `GrabPass` (distorsión, efectos de pantalla).
