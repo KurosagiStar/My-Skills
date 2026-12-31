@@ -36,6 +36,8 @@ No están copiados aquí: se instalan desde su repositorio, y así llegan actual
 |---|---|---|
 | [ponytail](https://github.com/DietrichGebert/ponytail) | Hacer el cambio más pequeño que resuelve la tarea | `/plugin marketplace add DietrichGebert/ponytail`<br>`/plugin install ponytail@ponytail` |
 | [blender-agent-skills](https://github.com/EL4CTEO/blender-skills) | 28 skills de Blender: UV, retopología, revisión, materiales, animación | `/plugin marketplace add https://github.com/EL4CTEO/blender-skills.git`<br>`/plugin install blender-agent-skills@blender-agent-skills` |
+| [roblox-dev](https://github.com/ivar-anon/roblox-dev) | Roblox y Luau: seguridad, guardado, rendimiento, tipos, interfaz y pruebas | `/plugin marketplace add ivar-anon/roblox-dev`<br>`/plugin install roblox-dev@roblox-dev` |
+| [game-ui-design](https://github.com/betterdesignsai/betterdesigns) | Diseñar menús, HUD, tiendas e inventarios de juegos y montarlos en Roblox | `/plugin marketplace add betterdesignsai/betterdesigns`<br>`/plugin install game-ui-design@betterdesigns` |
 | [unity](https://github.com/Unity-Technologies/unity-agent-plugin) | Plugin oficial de Unity | `/plugin marketplace add Unity-Technologies/unity-agent-plugin`<br>`/plugin install unity@unity-agent-plugin` |
 | [caveman](https://github.com/akramsystems/caveman) | Respuestas muy cortas y simples | `/plugin marketplace add akramsystems/caveman`<br>`/plugin install caveman@akramsystems-plugins` |
 
