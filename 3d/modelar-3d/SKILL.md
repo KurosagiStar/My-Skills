@@ -82,7 +82,7 @@ El render de Blender no es el resultado en el motor: los brillos y el cristal ca
 Pregunta o deduce el destino **antes de modelar**: decide la escala, el límite de triángulos y el formato.
 
 - **Roblox:** lee `references/roblox.md`.
-- **Unity o VRChat:** 1 unidad = 1 metro. Exporta a FBX desde el `.blend`, sin la carpeta de suelo, y comprueba en Unity escala, orientación y normales. Los materiales se rehacen allí. Aún sin probar de principio a fin: apunta aquí lo que aprendas.
+- **Unity o VRChat:** 1 unidad = 1 metro. Exporta a FBX desde el `.blend`, sin la carpeta de suelo, y comprueba en Unity escala, orientación y normales. Los materiales se rehacen allí. Lee `references/unity.md`.
 - **Otro motor o la web:** GLB, que conserva colores y texturas.
 - **Imprimir en 3D:** hace falta una pieza cerrada, sin caras sueltas y con grosor mínimo; `fundido` une las partes en una sola malla.
 - **Solo una imagen:** sube las muestras del render y ya está.

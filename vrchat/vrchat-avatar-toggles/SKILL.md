@@ -1,6 +1,6 @@
 ---
 name: vrchat-avatar-toggles
-description: Añade o arregla toggles en avatares de VRChat (SDK3, Unity) - ropa, accesorios, props, audios o música - y conjuntos de outfits con o sin piezas individuales, creando GameObjects, animaciones, capa FX, parámetro y menú/submenú con un script de editor, y probándolos en Play Mode con Gesture Manager. También armas nuevas montadas sobre el sistema de otra, cambios de material, efectos temporizados, poses en la capa Action, activación por gestos de mano, iconos del menú y versiones izquierda/derecha de clips y máscaras. Usar cuando se pida crear toggles, menús de ropa u outfits, submenús, parámetros o capas FX en un avatar de VRChat, o cuando un toggle no funciona o una animación no activa un objeto.
+description: Añade o arregla toggles en avatares de VRChat (SDK3, Unity) - ropa, accesorios, props, audios o música - y conjuntos de outfits con o sin piezas individuales, creando GameObjects, animaciones, capa FX, parámetro y menú/submenú con un script de editor, y probándolos en Play Mode con Gesture Manager. También armas nuevas montadas sobre el sistema de otra, cambios de material, efectos temporizados, poses en la capa Action, activación por gestos de mano, iconos del menú, versiones izquierda/derecha de clips y máscaras, y assets con locomotion propia o versión Quest. Usar cuando se pida crear toggles, menús de ropa u outfits, submenús, parámetros o capas FX en un avatar de VRChat, cuando un toggle no funciona o una animación no activa un objeto, o cuando la cadera, los pies o la cámara se comportan mal con una animación.
 ---
 
 # Toggles en avatares de VRChat
@@ -72,7 +72,7 @@ Usa `EditorCurveBinding.FloatCurve` con tangentes `Constant`. No uses `EditorCur
 
 ### Audio
 - `loadInBackground = true` en el AudioImporter; el SDK lo pide.
-- GameObject apagado, con `playOnAwake`, `loop` si es música, `spatialBlend = 1` y `VRCSpatialAudioSource` (Gain y Far moderados) con `EnableSpatialization = false`: activado se oye muy bajo.
+- GameObject apagado, con `playOnAwake`, `loop` si es música, `spatialBlend = 1` y `VRCSpatialAudioSource` (Gain y Far moderados) con `EnableSpatialization = false`. **Nunca actives la espacialización**, tampoco en props o assets que no sean toggles: se oye muy bajo y el usuario no la quiere. Compruébalo en el prefab final (`grep "EnableSpatialization: 1"`).
 - Avisa del peso: canciones largas con Quality 100 % aumentan mucho la descarga; 50-70 % suele bastar.
 
 ### Cambio de material
@@ -148,6 +148,9 @@ Si el avatar ya tiene un arma que funciona (disparo, cargador, poses de mano), d
 - Añade la transición de entrada en todos los estados existentes, no en Any State, que volvería a dispararse desde la propia pose.
 - **No dejes el avatar sin nada visible.** Con `CullUpdateTransforms`, Unity deja de escribir los huesos si ninguna malla se ve: con el cuerpo bajo el suelo o todas las mallas apagadas, el avatar no vuelve a aparecer. Añade una malla ancla siempre activa, hija de la raíz (no de un hueso): un `MeshRenderer` con un triángulo degenerado, `mesh.bounds` de unos 2,4 m centrado en el cuerpo y sin sombras. No la incluyas entre las mallas que se apagan.
 - Gesture Manager fuerza `AlwaysAnimate` y esconde este fallo. `SequenceTest.cs` vuelve a poner `CullUpdateTransforms`; prueba así cualquier efecto que oculte o mueva todo el cuerpo.
+
+### Locomotion propia, cuerpo elevado o versión Quest
+Lee [references/locomotion.md](references/locomotion.md): capas, seguimiento, convivencia con GoGo Loco, herramienta de ajuste y límites de Quest.
 
 ### Gestos de mano
 `GestureLeft`/`GestureRight` (Int): 0 neutro, 1 puño, 2 abierta, 3 señalar, 4 victoria, 5 rock and roll, 6 pistola, 7 pulgar arriba.

@@ -61,3 +61,10 @@ Plantilla: `PLANTILLA` en `local.md` (lienzo 4096). El script usa la que esté a
 3. Copia `cover.config.json`, ajusta rutas y posiciones, y ejecuta `pwsh -File cover.ps1 -cfg <config>`. Con `preview: true` exporta los PNG y cierra el duplicado; cuando se vea bien, `false` guarda también el PSD.
 4. Debe decir `plantilla intacta=true`. Mira los dos PNG: título legible en pequeño y nada tapado ni cortado.
 - Sube `Cover.png`; la comercial se entrega sin subir.
+
+### Portada animada
+Hecha para un asset de avatar: un bucle de unos 12 s (desplegar, caminar, guardar) con cortes a varios ángulos, grabado en Unity con las animaciones reales. El final enlaza con el principio sin salto.
+- Si el usuario pide un avatar suyo en la portada, lleva personaje. Comprueba la ropa en cada fotograma antes de guardarlo: los toggles pueden no estar aplicados.
+- Salidas: GIF para la miniatura, MP4 de 1080 px y PNG fijo de 2048. Límites del GIF: Jinxxy 10 MB (540 px), Gumroad 5 MB (600 px). Booth solo admite videos de YouTube.
+- Marco: la capa `border` de la plantilla, tal cual. Logos arriba: VRCFury a la izquierda, Poiyomi y PC a la derecha. "PC + Quest" solo si hay versión Quest de verdad.
+- Título: que no tape el producto y se lea a 250 px. Si no le gusta la fuente, enseña varias puestas sobre la portada, acordes al producto (DaFont, 1001 Fonts) y con la licencia comercial comprobada en el archivo. Pide permiso antes de descargar y guarda la licencia con las fuentes del proyecto.

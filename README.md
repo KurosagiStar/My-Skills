@@ -5,10 +5,10 @@ Mis skills para Claude Code, ordenadas por categoría, y los enlaces a los plugi
 | Categoría | Skill | Para qué |
 |---|---|---|
 | `3d/` | `modelar-3d` | Modelar objetos en Blender a partir de un concepto y revisarlos antes de entregarlos |
-| `vrchat/` | `vrchat-avatar-toggles` | Toggles, menús y outfits de avatares |
+| `vrchat/` | `vrchat-avatar-toggles` | Toggles, menús, outfits y locomotion propia de avatares |
 | `vrchat/` | `vrchat-effects` | Fuego, humo, chispas y otros efectos |
 | `unity/` | `psx-house-builder` | Casas interiores con el kit PSX Furniture |
-| `ventas/` | `jinxxy-product` | Preparar productos para Jinxxy y Booth |
+| `ventas/` | `jinxxy-product` | Preparar productos para Jinxxy, Booth y Gumroad |
 | `desarrollo/` | `vale-la-pena` | Decidir si un proyecto compensa antes de empezarlo |
 | `desarrollo/` | `liquid-glass` | Efecto Liquid Glass en web y en Apple. Adaptada de [rshankras/claude-code-apple-skills](https://github.com/rshankras/claude-code-apple-skills) (MIT) |
 

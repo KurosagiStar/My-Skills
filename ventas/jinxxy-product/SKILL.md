@@ -1,6 +1,6 @@
 ---
 name: jinxxy-product
-description: Prepara y sube un producto de VRChat (mundo, prefab, avatar, ropa o asset) a Jinxxy de principio a fin - portada desde la plantilla de Photoshop, capturas y video showcase grabados en Unity con los robots de VRChat, descripción en inglés, licencias personal y comercial, archivos, etiquetas y aviso de IA - y lo deja sin publicar. Usar cuando se pida subir, postear, preparar, listar o actualizar un producto en Jinxxy, o crear su portada, capturas, showcase o descripción. También para subir esos productos a Booth.
+description: Prepara y sube un producto de VRChat (mundo, prefab, avatar, ropa o asset) a Jinxxy de principio a fin - portada desde la plantilla de Photoshop, capturas y video showcase grabados en Unity con los robots de VRChat, descripción en inglés, licencias personal y comercial, archivos, etiquetas y aviso de IA - y lo deja sin publicar. Usar cuando se pida subir, postear, preparar, listar o actualizar un producto en Jinxxy, o crear su portada, capturas, showcase o descripción. También para subir esos productos a Booth o Gumroad.
 ---
 
 # Producto en Jinxxy
@@ -12,6 +12,7 @@ description: Prepara y sube un producto de VRChat (mundo, prefab, avatar, ropa o
 - **Nada que parezca "AI slop":** sin personajes inventados, salas decoradas con neones ni música generada. Los jugadores del video son los robots de VRChat, caminando de verdad, sobre un mundo vacío con suelo que parece infinito. Textos del video sobrios.
 - **La portada no lleva robots ni personajes de relleno:** solo el producto y el título grande, sobre la plantilla. Excepción: si el usuario pide el robot, úsalo con su cara original (ojos y boca del modelo; nada de ojos blancos ni cejas de caricatura).
 - **Enséñale 2 o 3 propuestas de portada** ya montadas en la plantilla antes de dar una por final.
+- Cada tienda es una orden aparte: permiso para publicar en una no vale para las otras.
 - Dos licencias, Personal y Commercial. No inventes precios: si no los dio, pregunta.
 - **Créditos:** pregunta de dónde salen los modelos, sonidos y texturas. Con licencia CC BY van en `Credits.txt` dentro del paquete, en la guía y en la descripción. Lo que deduzcas tú, dilo como deducido.
 - No modifiques los originales: ni la plantilla, ni el rar, ni sus proyectos. Trabaja en copias.
@@ -49,12 +50,13 @@ Sigue [references/jinxxy.md](references/jinxxy.md). Orden: crear, Setup, version
 - Al reemplazar vistas previas, sube primero las nuevas. Antes de borrar las viejas pide confirmación: en Jinxxy no se puede deshacer. Guarda copia local.
 - Aviso de IA básico que eligió: `AI assistance was used to write the description and create the showcase video.` Si la portada o las capturas también se hicieron con IA, díselo y ofrece incluirlas; decide el usuario.
 
-Si también lo quiere en Booth, sigue [references/booth.md](references/booth.md).
+Si también lo quiere en Booth, sigue [references/booth.md](references/booth.md); en Gumroad, [references/gumroad.md](references/gumroad.md).
 
 ## 6. Informe final
 Breve, con enlace al panel y a los archivos. Di siempre:
 - El estado real leído en la página (UNPUBLISHED, UNLISTED o publicado) y el de "Allow promotion".
-- Lo que no se probó. ClientSim no demuestra la sincronización entre varios clientes reales.
+- En qué estado queda en cada tienda.
+- Lo que no se probó: VR, un Quest real o el paquete en un proyecto vacío. Si la portada anuncia Quest sin haberlo probado, avísalo antes de publicar. ClientSim no demuestra la sincronización entre varios clientes reales.
 - Que los jugadores son simulados. El video lo indica al final.
 - Que el SDK pone condiciones al uso del robot y no se ha confirmado si cubre promocionar un producto de pago, salvo que ya se haya resuelto.
 
